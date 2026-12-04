@@ -40,7 +40,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 /* Yanlış basılan notanın geçici çizimi (score-view.js showGhost) */
 .pt-ghost { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: pt-ghost-in .16s ease-out; transition: opacity .25s; }
 .pt-ghost.out { opacity: 0; }
-.pt-ghost-head { fill: var(--bad); }
+.pt-ghost-ring { fill: none; stroke: var(--bad); }
 .pt-ghost-ledger { stroke: var(--bad); stroke-width: 1.3; }
 .pt-ghost-acc { fill: var(--bad); font-family: "Bravura", "Apple Symbols", serif; }
 @keyframes pt-ghost-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }

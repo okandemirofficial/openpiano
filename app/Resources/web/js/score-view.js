@@ -287,7 +287,7 @@ PT.ScoreView = class {
     }
   }
 
-  // --- Hayalet nota (yanlış basılan notayı mevcut adımın sağında gösterir) ---
+  // --- Hayalet nota (yanlış basılan notayı mevcut adımın sütununda kırmızı halka olarak gösterir) ---
 
   /** Ölçüdeki etkin donanım (diyez +, bemol -). Nota başından geriye doğru son KeyInstruction. */
   _keyAt(measureIdx, staff) {
@@ -332,9 +332,10 @@ PT.ScoreView = class {
   }
 
   /**
-   * Yanlış basılan notayı mevcut adımın hemen sağına çizer: nota başı, gerekirse ek çizgiler ve arıza,
-   * kırmızı olarak. `allowStaff(staff)` hangi portelere çizilebileceğini söyler (el filtresi);
-   * uygun olanlardan notanın en rahat oturduğu (orta çizgiye en yakın) porte seçilir.
+   * Yanlış basılan notayı mevcut adımın sütununa (beklenen notayla aynı hizaya) kırmızı halka olarak çizer;
+   * gerekirse ek çizgiler ve arıza da eklenir. `allowStaff(staff)` hangi portelere çizilebileceğini söyler
+   * (el filtresi); uygun olanlardan notanın en rahat oturduğu (orta çizgiye en yakın) porte seçilir.
+   * Halka adım değişene kadar (clearGhosts) kalır.
    */
   showGhost(midi, allowStaff = () => true) {
     if (!this.loaded || this.endReached) return;
@@ -356,14 +357,14 @@ PT.ScoreView = class {
     const sp = stave.getSpacingBetweenLines ? stave.getSpacingBetweenLines() : 10;
     const y = stave.getYForLine(0) + (p.pos * sp) / 2;
 
-    // Cursor kutusunun sağ kenarı (ekran) -> SVG koordinatı
+    // Cursor kutusunun ortası (ekran) -> SVG koordinatı
     const r = cur.getBoundingClientRect();
     const inv = svg.getScreenCTM().inverse();
     const pt = svg.createSVGPoint();
-    pt.x = r.right; pt.y = r.top;
-    let x = pt.matrixTransform(inv).x + sp * 2.2;
-    // Aynı anda basılı birden fazla yanlış nota: çakışmasın diye sağa diz
-    while ([...this.ghosts.values()].some((g) => g.stave === stave && g.x === x && Math.abs(g.pos - p.pos) < 2)) x += sp * 2.2;
+    pt.x = r.left + r.width / 2; pt.y = r.top;
+    let x = pt.matrixTransform(inv).x;
+    // Aynı konumda birden fazla yanlış nota (ör. Fa ve Fa#): çakışmasın diye sağa diz
+    while ([...this.ghosts.values()].some((g) => g.stave === stave && g.x === x && Math.abs(g.pos - p.pos) < 2)) x += sp * 2.6;
 
     this.hideGhost(midi, 0);
     const NS = "http://www.w3.org/2000/svg";
@@ -371,11 +372,11 @@ PT.ScoreView = class {
     const g = mk("g", { class: "pt-ghost" });
     const top = stave.getYForLine(0);
     // Ek çizgiler: portenin üstü (pos <= -2) ve altı (pos >= 10)
-    for (let q = -2; q >= p.pos; q -= 2) g.appendChild(mk("line", { x1: x - sp * 1.1, x2: x + sp * 1.1, y1: top + (q * sp) / 2, y2: top + (q * sp) / 2, class: "pt-ghost-ledger" }));
-    for (let q = 10; q <= p.pos; q += 2) g.appendChild(mk("line", { x1: x - sp * 1.1, x2: x + sp * 1.1, y1: top + (q * sp) / 2, y2: top + (q * sp) / 2, class: "pt-ghost-ledger" }));
-    g.appendChild(mk("ellipse", { cx: x, cy: y, rx: sp * 0.66, ry: sp * 0.48, transform: `rotate(-20 ${x} ${y})`, class: "pt-ghost-head" }));
+    for (let q = -2; q >= p.pos; q -= 2) g.appendChild(mk("line", { x1: x - sp * 1.4, x2: x + sp * 1.4, y1: top + (q * sp) / 2, y2: top + (q * sp) / 2, class: "pt-ghost-ledger" }));
+    for (let q = 10; q <= p.pos; q += 2) g.appendChild(mk("line", { x1: x - sp * 1.4, x2: x + sp * 1.4, y1: top + (q * sp) / 2, y2: top + (q * sp) / 2, class: "pt-ghost-ledger" }));
+    g.appendChild(mk("circle", { cx: x, cy: y, r: sp * 0.72, "stroke-width": sp * 0.22, class: "pt-ghost-ring" }));
     if (p.acc) {
-      const t = mk("text", { x: x - sp * 1.05, y: y + sp * 0.5, "font-size": sp * 1.9, "text-anchor": "end", class: "pt-ghost-acc" });
+      const t = mk("text", { x: x - sp * 1.1, y: y + sp * 0.5, "font-size": sp * 1.9, "text-anchor": "end", class: "pt-ghost-acc" });
       t.textContent = p.acc;
       g.appendChild(t);
     }

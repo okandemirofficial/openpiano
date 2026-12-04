@@ -150,7 +150,7 @@
     updateUI();
   }
 
-  function noteOff(midi) { keyboard.up(midi); view.hideGhost(midi); }
+  function noteOff(midi) { keyboard.up(midi); } // yanlış nota halkası adım değişene kadar kalır
 
   function nameOf(midi) {
     const t = practice.targets.get(midi);
