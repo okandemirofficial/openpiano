@@ -1,0 +1,66 @@
+:root {
+  --bg: #f4f2ee;
+  --paper: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #8a8a8e;
+  --accent: #2f7cf6;
+  --ok: #16a34a;
+  --warn: #ea8a0c;
+  --bad: #dc2626;
+  --kb-h: 120px;
+  --st-h: 34px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+  font: 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; -webkit-user-select: none; user-select: none; }
+
+#score-scroll { position: absolute; inset: 0 0 calc(var(--kb-h) + var(--st-h)) 0; overflow-y: auto; overflow-x: hidden; }
+#score { position: relative; background: var(--paper); margin: 16px auto; max-width: 1200px; min-height: 200px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.05); border-radius: 4px; cursor: pointer; }
+#score.unloaded { visibility: hidden; height: 0; min-height: 0; margin: 0; }
+
+.empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); }
+.empty-title { font-size: 18px; font-weight: 600; color: var(--ink); }
+.hidden { display: none !important; }
+
+.overlay { position: fixed; inset: 0 0 calc(var(--kb-h) + var(--st-h)) 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(244,242,238,.6); backdrop-filter: blur(3px); z-index: 50; }
+.card { background: var(--paper); padding: 28px 36px; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.15); text-align: center; }
+.card-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.card-sub { color: var(--muted); margin-bottom: 18px; font-size: 14px; }
+.card button { font: inherit; padding: 7px 16px; border-radius: 7px; border: 0; background: var(--accent); color: white; cursor: pointer; }
+
+/* Nota renklendirme (OSMD/VexFlow SVG grupları) */
+.pt-hit path, .pt-hit rect, .pt-hit ellipse { fill: var(--ok) !important; stroke: var(--ok) !important; }
+.pt-done path, .pt-done rect, .pt-done ellipse { fill: #3d9a5c !important; stroke: #3d9a5c !important; }
+.pt-mistake path, .pt-mistake rect, .pt-mistake ellipse { fill: var(--warn) !important; stroke: var(--warn) !important; }
+.pt-wrong path, .pt-wrong rect, .pt-wrong ellipse { fill: var(--bad) !important; stroke: var(--bad) !important; }
+
+#statusbar { position: absolute; left: 0; right: 0; bottom: var(--kb-h); height: var(--st-h); display: grid;
+  grid-template-columns: 1fr 1.4fr 1.4fr 1fr; align-items: center; padding: 0 14px; gap: 10px;
+  background: #fbfaf8; border-top: 1px solid #e3e0da; font-variant-numeric: tabular-nums; }
+.st-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-center { text-align: center; }
+.st-right { text-align: right; }
+#st-pos, #st-score { color: var(--muted); }
+#st-expected b { color: var(--accent); }
+#st-feedback.ok { color: var(--ok); font-weight: 600; }
+#st-feedback.bad { color: var(--bad); font-weight: 600; }
+.ok-n { color: var(--ok); } .bad-n { color: var(--bad); }
+
+/* Ekran klavyesi */
+#keyboard { position: absolute; left: 0; right: 0; bottom: 0; height: var(--kb-h); background: #222; padding: 4px 4px 0; }
+#keyboard .keys { position: relative; height: 100%; }
+.key { position: absolute; top: 0; border-radius: 0 0 4px 4px; display: flex; align-items: flex-end; justify-content: center;
+  font-size: 9px; padding-bottom: 4px; transition: background-color .08s; }
+.key.white { height: 100%; background: #fdfdfd; border: 1px solid #bbb; color: #888; z-index: 1; }
+.key.black { height: 62%; background: #1a1a1a; color: #ddd; z-index: 2; border: 1px solid #000; }
+.key.c-label::after { content: attr(data-label); }
+.key.expected.white { background: #cfe0ff; }
+.key.expected.black { background: #3768c4; }
+.key.expected::after { content: attr(data-name) !important; color: var(--accent); font-weight: 600; }
+.key.expected.black::after { color: #fff; }
+.key.down { background: #c9c9c9 !important; }
+.key.down.ok { background: var(--ok) !important; }
+.key.down.bad { background: var(--bad) !important; }
+.key.down.ok::after, .key.down.bad::after { content: attr(data-name) !important; color: #fff; font-weight: 700; }

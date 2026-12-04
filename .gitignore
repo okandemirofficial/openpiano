@@ -1,0 +1,12 @@
+.build/
+build/
+*.app
+omr/.venv/
+__pycache__/
+.DS_Store
+*_teaser.png
+
+# Örnek/telifli nota görselleri
+*.jpg
+*.jpeg
+*.png
