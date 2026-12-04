@@ -21,6 +21,17 @@ struct PianoTutorApp: App {
                 Button("İçe Aktar…") { model.presentImportPanel() }
                     .keyboardShortcut("o")
             }
+            CommandGroup(before: .toolbar) {
+                Button("Notayı Büyüt") { model.zoomIn() }
+                    .keyboardShortcut("+")
+                    .disabled(!model.canZoomIn)
+                Button("Notayı Küçült") { model.zoomOut() }
+                    .keyboardShortcut("-")
+                    .disabled(!model.canZoomOut)
+                Button("Varsayılan Boyut") { model.zoom = AppModel.defaultZoom }
+                    .keyboardShortcut("0")
+                Divider()
+            }
             CommandMenu("Pratik") {
                 Button("Baştan Başla") { model.bridge.call("restart") }
                     .keyboardShortcut("r", modifiers: [.command, .shift])

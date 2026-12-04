@@ -35,6 +35,21 @@ final class AppModel: ObservableObject {
     @Published var hand: Hand = .both {
         didSet { bridge.call("setHand", hand.rawValue) }
     }
+    /// Nota görünümü boyutu (1 = %100). Kalıcıdır; varsayılan büyük başlar.
+    @Published var zoom: Double = UserDefaults.standard.object(forKey: "scoreZoom") as? Double ?? AppModel.defaultZoom {
+        didSet {
+            UserDefaults.standard.set(zoom, forKey: "scoreZoom")
+            bridge.call("setZoom", zoom)
+        }
+    }
+    static let defaultZoom = 1.5
+    static let zoomSteps: [Double] = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+    var zoomLabel: String { "%\(Int((zoom * 100).rounded()))" }
+    var canZoomIn: Bool { zoom < Self.zoomSteps.last! }
+    var canZoomOut: Bool { zoom > Self.zoomSteps.first! }
+    func zoomIn() { if let z = Self.zoomSteps.first(where: { $0 > zoom + 0.001 }) { zoom = z } }
+    func zoomOut() { if let z = Self.zoomSteps.last(where: { $0 < zoom - 0.001 }) { zoom = z } }
+
     @Published var showOriginal = false
     @Published var importJob: ImportJob?
     @Published var alertMessage: String?
@@ -48,6 +63,7 @@ final class AppModel: ObservableObject {
         midi.onNote = { [weak self] e in
             self?.bridge.call("midi", e.kind == .on ? "on" : "off", Int(e.note), Int(e.velocity))
         }
+        bridge.call("setZoom", zoom) // ilk loadScore'dan önce: ilk çizim doğru boyutta olsun
         if let last = library.scores.first(where: { $0.id == lastScoreID }) ?? library.scores.first {
             selection = last.id
             openSelected()

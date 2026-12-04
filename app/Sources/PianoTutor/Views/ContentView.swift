@@ -55,6 +55,16 @@ struct ContentView: View {
             .help("Hangi elin notaları bekleniyor")
         }
         ToolbarItemGroup(placement: .primaryAction) {
+            ControlGroup {
+                Button { model.zoomOut() } label: { Label("Küçült", systemImage: "minus.magnifyingglass") }
+                    .disabled(!model.canZoomOut)
+                    .help("Notayı küçült (⌘-)")
+                Button { model.zoom = AppModel.defaultZoom } label: { Text(model.zoomLabel).monospacedDigit().frame(minWidth: 38) }
+                    .help("Varsayılan boyut (⌘0)")
+                Button { model.zoomIn() } label: { Label("Büyüt", systemImage: "plus.magnifyingglass") }
+                    .disabled(!model.canZoomIn)
+                    .help("Notayı büyüt (⌘+)")
+            } label: { Label("Boyut", systemImage: "textformat.size") }
             MIDIStatusView()
             Toggle(isOn: $model.showOriginal) { Label("Orijinal", systemImage: "photo") }
                 .disabled(model.selectedScore?.sourceURL == nil)

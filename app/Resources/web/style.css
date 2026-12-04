@@ -9,13 +9,14 @@
   --bad: #dc2626;
   --kb-h: 120px;
   --st-h: 34px;
+  --zoom: 1;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
   font: 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; -webkit-user-select: none; user-select: none; }
 
-#score-scroll { position: absolute; inset: 0 0 calc(var(--kb-h) + var(--st-h)) 0; overflow-y: auto; overflow-x: hidden; }
-#score { position: relative; background: var(--paper); margin: 16px auto; max-width: 1200px; min-height: 200px;
+#score-scroll { position: absolute; inset: 0 0 calc(var(--kb-h) + var(--st-h)) 0; overflow: auto; }
+#score { position: relative; background: var(--paper); margin: 16px auto; max-width: calc(1200px * var(--zoom)); min-height: 200px;
   box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.05); border-radius: 4px; cursor: pointer; }
 #score.unloaded { visibility: hidden; height: 0; min-height: 0; margin: 0; }
 
@@ -35,6 +36,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 .pt-done path, .pt-done rect, .pt-done ellipse { fill: #3d9a5c !important; stroke: #3d9a5c !important; }
 .pt-mistake path, .pt-mistake rect, .pt-mistake ellipse { fill: var(--warn) !important; stroke: var(--warn) !important; }
 .pt-wrong path, .pt-wrong rect, .pt-wrong ellipse { fill: var(--bad) !important; stroke: var(--bad) !important; }
+
+/* Yanlış basılan notanın geçici çizimi (score-view.js showGhost) */
+.pt-ghost { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: pt-ghost-in .16s ease-out; transition: opacity .25s; }
+.pt-ghost.out { opacity: 0; }
+.pt-ghost-head { fill: var(--bad); }
+.pt-ghost-ledger { stroke: var(--bad); stroke-width: 1.3; }
+.pt-ghost-acc { fill: var(--bad); font-family: "Bravura", "Apple Symbols", serif; }
+@keyframes pt-ghost-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
 
 #statusbar { position: absolute; left: 0; right: 0; bottom: var(--kb-h); height: var(--st-h); display: grid;
   grid-template-columns: 1fr 1.4fr 1.4fr 1fr; align-items: center; padding: 0 14px; gap: 10px;

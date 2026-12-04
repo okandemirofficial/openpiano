@@ -17,6 +17,7 @@
   // --- Adım yönetimi -------------------------------------------------------
 
   function loadStep() {
+    view.clearGhosts();
     while (view.index < view.total && !hasMine(view.index)) view.next();
     if (view.index >= view.total) return finish();
     const all = view.targets();
@@ -97,6 +98,7 @@
         break;
       case "wrong": {
         keyboard.down(midi, "bad");
+        view.showGhost(midi, inHand);
         const expected = practice.pending.map((t) => t.name).join(" ");
         feedback(`✗ ${PT.notes.midiName(midi)} — beklenen: ${expected}`, "bad");
         const pending = practice.pending;
@@ -108,7 +110,7 @@
     updateUI();
   }
 
-  function noteOff(midi) { keyboard.up(midi); }
+  function noteOff(midi) { keyboard.up(midi); view.hideGhost(midi); }
 
   function nameOf(midi) {
     const t = practice.targets.get(midi);
@@ -162,17 +164,20 @@
     if (window.innerWidth === lastWidth) return; // sadece genişlik değişimi yeniden çizim gerektirir
     lastWidth = window.innerWidth;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (!view.loaded) return;
-      view.render(view.index);
-      if (!finished) {
-        const all = view.targets();
-        practice.refreshTargets(all.filter((t) => inHand(t.staff)), new Set(all.filter((t) => !inHand(t.staff)).map((t) => t.midi)));
-        view.color(practice.hits, "pt-hit");
-      }
-      updateUI();
-    }, 200);
+    resizeTimer = setTimeout(rerender, 200);
   });
+
+  /** Yeniden çizimden sonra mevcut adımın hedeflerini/renklerini tazeler. */
+  function rerender() {
+    if (!view.loaded) return;
+    view.render(view.index);
+    if (!finished) {
+      const all = view.targets();
+      practice.refreshTargets(all.filter((t) => inHand(t.staff)), new Set(all.filter((t) => !inHand(t.staff)).map((t) => t.midi)));
+      view.color(practice.hits, "pt-hit");
+    }
+    updateUI();
+  }
 
   // --- Swift API -----------------------------------------------------------
 
@@ -212,13 +217,21 @@
       if (view.loaded && !finished) loadStep();
       updateUI();
     },
+    /** Nota boyutu (1 = %100). Yüklü nota varsa yeni boyutla yeniden dizilir. */
+    setZoom(z) {
+      z = Math.max(0.5, Math.min(Number(z) || 1, 4));
+      if (z === view.zoom) return;
+      view.setZoom(z);
+      // max-width değişimi layout'a yansısın, sonra OSMD genişliği doğru ölçsün
+      requestAnimationFrame(rerender);
+    },
     restart,
     next: skip,
     prev,
     /** Test/hata ayıklama için durum özeti */
     state() {
       return { loaded: view.loaded, index: view.index, total: view.total, measure: view.currentMeasure, finished,
-        pending: practice.pending.map((t) => t.name), correct: practice.correct, wrong: practice.wrong, hand };
+        pending: practice.pending.map((t) => t.name), correct: practice.correct, wrong: practice.wrong, hand, zoom: view.zoom };
     },
   };
 
