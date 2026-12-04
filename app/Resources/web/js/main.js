@@ -491,7 +491,8 @@
         view.setLoopHighlight(null);
         $("finished").classList.add("hidden");
         $("score").classList.remove("unloaded"); // OSMD genişliği ölçebilsin
-        await view.load(decodeBase64(data));
+        if (!(await view.load(decodeBase64(data))))
+          return; // yerine daha yeni bir loadScore geldi
         flow.setTimeline(view.stepTimes, view.endTime, view.osmd.Sheet.SourceMeasures.map((m) => m.AbsoluteTimestamp.RealValue));
         flow.setRange(null);
         practice.resetStats();

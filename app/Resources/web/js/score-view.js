@@ -43,12 +43,25 @@ PT.ScoreView = class {
   get currentMeasure() { return this.loaded ? this.cursor.Iterator.CurrentMeasureIndex + 1 : 0; }
   get endReached() { return this.cursor.Iterator.EndReached; }
 
-  async load(content) {
-    this.loaded = false;
-    this.decorations.clear();
-    await this.osmd.load(content);
-    this.loaded = true;
-    this.render(0);
+  /**
+   * Notayı yükler. Üst üste gelen çağrılar sıraya alınır: iki osmd.load aynı anda çalışırsa biri
+   * diğerinin cursor'unu yarım bırakır. Bu arada daha yeni bir yükleme istendiyse eskisi atlanır
+   * ve `false` döner (çağıran sonrasını yapmamalı).
+   */
+  load(content) {
+    const seq = (this._loadSeq = (this._loadSeq || 0) + 1);
+    const run = async () => {
+      if (seq !== this._loadSeq) return false;
+      this.loaded = false;
+      this.decorations.clear();
+      await this.osmd.load(content);
+      if (seq !== this._loadSeq) return false;
+      this.loaded = true;
+      this.render(0);
+      return true;
+    };
+    this._loading = (this._loading || Promise.resolve()).catch(() => {}).then(run);
+    return this._loading;
   }
 
   get title() {

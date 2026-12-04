@@ -75,7 +75,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 .key.down.ok::after, .key.down.bad::after { content: attr(data-name) !important; color: #fff; font-weight: 700; }
 
 /* --- Okuma egzersizi --- */
-body.mode-drill #score-scroll, body.mode-drill #statusbar, body.mode-drill .overlay { display: none !important; }
+body.mode-drill #statusbar, body.mode-drill .overlay { display: none !important; }
+/* display:none değil: genişliği 0 olursa OSMD çizimi atlar, cursor oluşmaz (Okuma modunda açılınca pratik bozulur) */
+body.mode-drill #score-scroll { visibility: hidden !important; }
 #drill { position: absolute; inset: 0 0 var(--kb-h) 0; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 18px; padding: 20px; font-variant-numeric: tabular-nums; }
 .drill-stats { display: flex; align-items: center; gap: 28px; }
