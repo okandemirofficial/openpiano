@@ -3,7 +3,26 @@ window.PT = window.PT || {};
 PT.Practice = class {
   constructor() { this.resetStats(); this.setTargets([], new Set()); }
 
-  resetStats() { this.correct = 0; this.wrong = 0; }
+  resetStats() { this.correct = 0; this.wrong = 0; this.missed = 0; }
+
+  /** İstatistik anlık görüntüsü (döngü turu farkı hesabı için). */
+  snapshot() { return { correct: this.correct, wrong: this.wrong, missed: this.missed }; }
+
+  /** Akış modu: adım süresi doldu; basılmamış hedefleri kaçırıldı say ve döndür. */
+  expire() {
+    const missed = this.pending;
+    this.missed += missed.length;
+    return missed;
+  }
+
+  /** Akış modu erken basma: hedefi (varsa) önceden isabetli işaretle. */
+  preHit(midi) {
+    const t = this.targets.get(midi);
+    if (!t || t.hit) return false;
+    t.hit = true;
+    this.correct++;
+    return true;
+  }
 
   /** targets: [{midi, name, ...}], ignore: diğer elin notaları (yanlış sayılmaz) */
   setTargets(targets, ignore) {

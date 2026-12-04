@@ -39,20 +39,33 @@ struct ContentView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
-            Button { model.bridge.call("prev") } label: { Label("Önceki", systemImage: "backward.frame") }
-                .help("Önceki adım (←)")
-            Button { model.bridge.call("restart") } label: { Label("Baştan", systemImage: "arrow.counterclockwise") }
-                .help("Baştan başla (R)")
-            Button { model.bridge.call("next") } label: { Label("Sonraki", systemImage: "forward.frame") }
-                .help("Adımı atla (→)")
+            if model.mode == .practice { // okuma egzersizinde nota adımları anlamsız
+                Button { model.bridge.call("prev") } label: { Label("Önceki", systemImage: "backward.frame") }
+                    .help("Önceki adım (←)")
+                Button { model.bridge.call("restart") } label: { Label("Baştan", systemImage: "arrow.counterclockwise") }
+                    .help("Baştan başla (R)")
+                Button { model.bridge.call("next") } label: { Label("Sonraki", systemImage: "forward.frame") }
+                    .help("Adımı atla (→)")
+            }
         }
         ToolbarItem(placement: .principal) {
-            Picker("El", selection: $model.hand) {
-                ForEach(Hand.allCases) { Text($0.label).tag($0) }
+            HStack {
+                Picker("Mod", selection: $model.mode) {
+                    ForEach(AppMode.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 140)
+                .help("Pratik: seçili nota üzerinde çalış · Okuma: tek notalık nota okuma egzersizi")
+                if model.mode == .practice {
+                    Picker("El", selection: $model.hand) {
+                        ForEach(Hand.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 200)
+                    .help("Hangi elin notaları bekleniyor")
+                    FlowToolbarControls() // Bekle/Akış + tempo (PracticeSettingsSection.swift)
+                }
             }
-            .pickerStyle(.segmented)
-            .frame(width: 200)
-            .help("Hangi elin notaları bekleniyor")
         }
         ToolbarItemGroup(placement: .primaryAction) {
             ControlGroup {
@@ -67,7 +80,7 @@ struct ContentView: View {
             } label: { Label("Boyut", systemImage: "textformat.size") }
             MIDIStatusView()
             Toggle(isOn: $model.showOriginal) { Label("Orijinal", systemImage: "photo") }
-                .disabled(model.selectedScore?.sourceURL == nil)
+                .disabled(model.mode == .drill || model.selectedScore?.sourceURL == nil)
                 .help("OMR'a verilen orijinal görseli yanda göster")
             Button { model.presentImportPanel() } label: { Label("İçe Aktar", systemImage: "square.and.arrow.down") }
                 .help("Görsel (OMR) ya da MusicXML içe aktar (⌘O)")

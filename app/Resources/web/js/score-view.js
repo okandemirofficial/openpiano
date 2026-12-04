@@ -19,7 +19,12 @@ PT.ScoreView = class {
     this.total = 0;          // toplam adım
     this.stepStaves = [];    // her adımda çalınacak notası olan porteler
     this.stepRects = [];     // her adımın cursor kutusu (scrollEl koordinatlarında)
-    this.decorations = new Map(); // adım -> { cls, staves:Set }
+    this.stepTimes = [];     // her adımın başlangıç zamanı (whole-note; OSMD enrolled timestamp)
+    this.stepMeasures = [];  // her adımın ölçü indeksi (0 tabanlı)
+    this.stepNotes = [];     // her adımın hedefleri {midi, staff, name} (cursor'u oynatmadan erişim için)
+    this.endTime = 0;        // parçanın bitiş zamanı (whole-note)
+    this.decorations = new Map(); // adım -> { staves:Set, notes: Map<midi, cls>, els:[] }
+    this.loopRange = null;   // vurgulanan ölçü aralığı {a, b} (0 tabanlı, dahil)
     this.loaded = false;
     this.zoom = 1;
     this._rowY = null;       // en son hizalanan satırın (system) üstü
@@ -60,6 +65,7 @@ PT.ScoreView = class {
     if (!this.osmd.cursor) this.osmd.enableOrDisableCursors(true);
     this.cursor.show();
     this._scan();
+    this._drawLoop();
     this.goTo(index);
   }
 
@@ -68,18 +74,49 @@ PT.ScoreView = class {
     this.cursor.reset();
     this.stepRects = [];
     this.stepStaves = [];
+    this.stepTimes = [];
+    this.stepMeasures = [];
+    this.stepNotes = [];
     let i = 0;
     while (!this.cursor.Iterator.EndReached) {
+      const raw = this._rawTargets();
       this.stepRects.push(this._cursorRect());
-      this.stepStaves.push(new Set(this._rawTargets().map((t) => t.staff)));
+      this.stepStaves.push(new Set(raw.map((t) => t.staff)));
+      this.stepTimes.push(this._now());
+      this.stepMeasures.push(this.cursor.Iterator.CurrentMeasureIndex);
+      this.stepNotes.push(raw.map(({ midi, staff, name }) => ({ midi, staff, name })));
       const deco = this.decorations.get(i);
-      if (deco) this._colorTargets(this._rawTargets().filter((t) => deco.staves.has(t.staff)), deco.cls);
+      if (deco) this._applyDeco(deco, raw);
       this.cursor.next();
       i++;
     }
     this.total = i;
+    // Bitiş: iterator sonunda zaman damgası son notanın bitişini verir; yoksa son ölçünün sonu
+    const ms = this.osmd.Sheet.SourceMeasures;
+    const last = ms[ms.length - 1];
+    const fallback = last ? last.AbsoluteTimestamp.RealValue + last.Duration.RealValue : 0;
+    this.endTime = Math.max(this._now() || 0, fallback, i ? this.stepTimes[i - 1] : 0);
     this.cursor.reset();
     this.index = 0;
+  }
+
+  _now() {
+    const t = this.cursor.Iterator.CurrentEnrolledTimestamp;
+    return t ? t.RealValue : 0;
+  }
+
+  /** Ölçünün tartımı (ör. 3/4 -> {num:3, den:4}). */
+  timeSignature(measureIdx) {
+    const m = this.osmd.Sheet && this.osmd.Sheet.SourceMeasures[measureIdx];
+    const ts = m && m.ActiveTimeSignature;
+    return ts ? { num: ts.Numerator, den: ts.Denominator } : { num: 4, den: 4 };
+  }
+
+  /** Ölçü aralığının (0 tabanlı, dahil) adım aralığı; adımı yoksa null. */
+  stepsOfMeasures(a, b) {
+    let from = -1, to = -1;
+    this.stepMeasures.forEach((m, i) => { if (m >= a && m <= b) { if (from < 0) from = i; to = i; } });
+    return from < 0 ? null : { from, to };
   }
 
   _cursorRect() {
@@ -172,28 +209,82 @@ PT.ScoreView = class {
     for (const t of targets) {
       const el = t.g.getSVGGElement && t.g.getSVGGElement();
       if (!el) continue;
-      el.classList.remove("pt-hit", "pt-done", "pt-mistake", "pt-wrong");
+      el.classList.remove(...PT.ScoreView.CLASSES);
       if (cls) el.classList.add(cls);
     }
   }
 
   color(targets, cls) { this._colorTargets(targets, cls); }
 
-  /** Mevcut adımı kalıcı olarak işaretle (yeniden çizimde de korunur). */
+  /**
+   * Mevcut adımı kalıcı olarak işaretle (yeniden çizimde de korunur). Aynı adıma farklı
+   * sınıflarla birden çok kez çağrılabilir (ör. akışta isabet + kaçırılan notalar).
+   * Hedef notalar midi ile eşlenir; aynı midi'nin tüm verilen portelerdeki kopyaları boyanır.
+   */
   decorate(targets, cls) {
-    this.decorations.set(this.index, { cls, staves: new Set(targets.map((t) => t.staff)) });
-    this._colorTargets(targets, cls);
+    if (!targets.length) return;
+    let deco = this.decorations.get(this.index);
+    if (!deco) { deco = { staves: new Set(), notes: new Map(), els: [] }; this.decorations.set(this.index, deco); }
+    for (const t of targets) { deco.staves.add(t.staff); deco.notes.set(t.midi, cls); }
+    this._applyDeco(deco, this.targets());
+  }
+
+  _applyDeco(deco, raw) {
+    deco.els = [];
+    for (const t of raw) {
+      if (!deco.staves.has(t.staff) || !deco.notes.has(t.midi)) continue;
+      this._colorTargets([t], deco.notes.get(t.midi));
+      const el = t.g.getSVGGElement && t.g.getSVGGElement();
+      if (el) deco.els.push(el);
+    }
   }
 
   clearDecorations() {
-    for (const el of this.container.querySelectorAll(".pt-hit,.pt-done,.pt-mistake,.pt-wrong")) {
-      el.classList.remove("pt-hit", "pt-done", "pt-mistake", "pt-wrong");
-    }
+    const sel = PT.ScoreView.CLASSES.map((c) => "." + c).join(",");
+    for (const el of this.container.querySelectorAll(sel)) el.classList.remove(...PT.ScoreView.CLASSES);
     this.decorations.clear();
+  }
+
+  /** [from, to] adımlarının işaretlerini sil (döngüde her turda temiz başlamak için). */
+  clearDecorationsRange(from, to) {
+    for (const [k, deco] of [...this.decorations]) {
+      if (k < from || k > to) continue;
+      for (const el of deco.els) el.classList.remove(...PT.ScoreView.CLASSES);
+      this.decorations.delete(k);
+    }
   }
 
   forgetFrom(index) {
     for (const k of [...this.decorations.keys()]) if (k >= index) this.decorations.delete(k);
+  }
+
+  // --- Döngü vurgusu (seçili ölçülerin arkasında hafif dikdörtgenler) -------
+
+  setLoopHighlight(range) {
+    this.loopRange = range;
+    this._drawLoop();
+  }
+
+  _drawLoop() {
+    for (const el of this.container.querySelectorAll(".pt-loop")) el.remove();
+    const svg = this.container.querySelector("svg");
+    const gs = this.osmd.GraphicSheet;
+    if (!this.loaded || !this.loopRange || !svg || !gs) return;
+    const NS = "http://www.w3.org/2000/svg";
+    for (let mi = this.loopRange.a; mi <= this.loopRange.b; mi++) {
+      const row = (gs.MeasureList[mi] || []).filter((gm) => gm && gm.stave);
+      if (!row.length) continue;
+      const st = row.map((gm) => gm.stave);
+      const sp = st[0].getSpacingBetweenLines ? st[0].getSpacingBetweenLines() : 10;
+      const x = Math.min(...st.map((s) => s.getNoteStartX ? Math.min(s.getX(), s.getNoteStartX()) : s.getX()));
+      const x2 = Math.max(...st.map((s) => s.getX() + s.getWidth()));
+      const y = Math.min(...st.map((s) => s.getYForLine(0))) - sp * 1.5;
+      const y2 = Math.max(...st.map((s) => s.getYForLine(4))) + sp * 1.5;
+      const r = document.createElementNS(NS, "rect");
+      r.setAttribute("class", "pt-loop" + (mi === this.loopRange.a ? " pt-loop-a" : "") + (mi === this.loopRange.b ? " pt-loop-b" : ""));
+      Object.entries({ x, y, width: x2 - x, height: y2 - y }).forEach(([k, v]) => r.setAttribute(k, v));
+      svg.insertBefore(r, svg.firstChild);
+    }
   }
 
   // --- Hayalet nota (yanlış basılan notayı mevcut adımın sağında gösterir) ---
@@ -307,3 +398,4 @@ PT.ScoreView = class {
     this.ghosts.clear();
   }
 };
+PT.ScoreView.CLASSES = ["pt-hit", "pt-done", "pt-mistake", "pt-wrong", "pt-miss"];

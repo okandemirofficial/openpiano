@@ -39,12 +39,14 @@ Uygulama logu: `~/Library/Logs/PianoTutor.log` (JS -> Swift mesajları dahil). W
 3. **Web nota görünümü (`app/Resources/web/`)** — tek bir `WKWebView`; OpenSheetMusicDisplay 3.0 `vendor/` altında minified olarak gömülü (düzenleme). JS dosyaları global `window.PT` ad alanını kullanır, build adımı/modül sistemi yok; yükleme sırası `index.html`'deki `<script>` sırasıdır.
    - `score-view.js`: OSMD sarmalayıcı; cursor adımları (`index`, `total`, `stepStaves`), hedef notalar, renklendirme, yeniden çizimde korunan "decoration"lar.
    - `practice.js`: saf eşleştirme mantığı (OSMD/DOM bilmez) — `noteOn` → `hit|complete|repeat|ignored|wrong`.
-   - `main.js`: denetleyici; el filtresi (staff 0 = sağ el, diğerleri sol), boş/başka ele ait adımları atlama, Swift'e açılan `PT.app.*` API'si.
+   - `main.js`: denetleyici; el filtresi (staff 0 = sağ el, diğerleri sol), boş/başka ele ait adımları atlama, Swift'e açılan `PT.app.*` API'si. İlerleme modu: `wait` (doğru basılana kadar bekler) ya da `flow` (tempoya göre akar); A–B ölçü döngüsü (`[` `]` `L`, Shift+tık).
+   - `flow.js`: akış zamanlayıcısı (saf, DOM bilmez); `main.js`'den önce yüklenir.
+   - `drill.js`: "Okuma" modu (tek nota, ipucusuz, seri + süre limiti). `main.js`'den sonra yüklenir; `PT.app`'e `Object.assign` ile ekleme yapar ve `PT.app.midi`/`setZoom`'u sarmalar. Bu yüzden `PT.app` yeniden atanmamalı.
 
 ### Swift <-> JS köprüsü
 
-- Swift -> JS: `WebBridge.call("fn", args...)` → `PT.app.fn(...)`; argümanlar JSON'a kodlanır. Sayfa `ready` göndermeden yapılan çağrılar kuyruğa alınır. API: `loadScore({data: base64})`, `midi("on"|"off", note, vel)`, `setHand`, `restart`, `next`, `prev`, `state()`.
-- JS -> Swift: `webkit.messageHandlers.pt.postMessage({type, ...})` (`js/bridge.js` üzerinden `PT.bridge.post`); tipler `ready`, `loaded`, `finished`, `error`.
+- Swift -> JS: `WebBridge.call("fn", args...)` → `PT.app.fn(...)`; argümanlar JSON'a kodlanır. Sayfa `ready` göndermeden yapılan çağrılar kuyruğa alınır. API: `loadScore({data: base64})`, `midi("on"|"off", note, vel)`, `setHand`, `setZoom`, `restart`, `next`, `prev`, `state()`; akış: `setPracticeOptions({mode, bpm, metronome, autoTempo})`, `setLoop`, `toggleFlow`; okuma: `setMode("practice"|"drill")`, `setDrillOptions(...)`, `drillState()`.
+- JS -> Swift: `webkit.messageHandlers.pt.postMessage({type, ...})` (`js/bridge.js` üzerinden `PT.bridge.post`); tipler `ready`, `loaded`, `finished`, `error`, `tempo` (otomatik tempo artışı), `lap`, `loop`, `drillBest`.
 - `PT.app`'e yeni fonksiyon eklerken `scripts/webtest.swift` ile doğrudan çağırıp test edilebilir.
 
 ### Yol çözümleme (önemli)

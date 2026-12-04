@@ -50,6 +50,11 @@ final class AppModel: ObservableObject {
     func zoomIn() { if let z = Self.zoomSteps.first(where: { $0 > zoom + 0.001 }) { zoom = z } }
     func zoomOut() { if let z = Self.zoomSteps.last(where: { $0 < zoom - 0.001 }) { zoom = z } }
 
+    // MARK: - Okuma egzersizi (bkz. AppModel+Drill.swift)
+    @Published var mode: AppMode = AppMode(rawValue: UserDefaults.standard.string(forKey: SettingsKeys.appMode) ?? "") ?? .practice {
+        didSet { if mode != oldValue { modeChanged() } }
+    }
+
     @Published var showOriginal = false
     @Published var importJob: ImportJob?
     @Published var alertMessage: String?
@@ -64,6 +69,8 @@ final class AppModel: ObservableObject {
             self?.bridge.call("midi", e.kind == .on ? "on" : "off", Int(e.note), Int(e.velocity))
         }
         bridge.call("setZoom", zoom) // ilk loadScore'dan önce: ilk çizim doğru boyutta olsun
+        setupDrill()
+        setupFlow() // bkz. AppModel+Flow.swift
         if let last = library.scores.first(where: { $0.id == lastScoreID }) ?? library.scores.first {
             selection = last.id
             openSelected()
@@ -81,6 +88,7 @@ final class AppModel: ObservableObject {
             let data = try Data(contentsOf: score.scoreURL)
             bridge.call("loadScore", ["data": data.base64EncodedString()])
             bridge.call("setHand", hand.rawValue)
+            pushFlowOptions()
             bridge.focus()
         } catch {
             alertMessage = "Nota açılamadı: \(error.localizedDescription)"

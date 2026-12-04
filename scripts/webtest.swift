@@ -1,6 +1,7 @@
 // Web katmanını offscreen WKWebView'da çalıştırıp JS ifadelerini değerlendiren geliştirici aracı.
 // Kullanım: swift scripts/webtest.swift <score.musicxml> '<js ifadesi>' ['<js ifadesi>' ...]
 // Her ifadenin sonucu JSON olarak yazdırılır. Ör: 'PT.app.midi("on",64,90)' 'PT.app.state()'
+// 'sleep:500' gibi bir ifade sonraki ifadeden önce 500 ms bekler.
 import AppKit
 import WebKit
 
@@ -27,6 +28,7 @@ let app = NSApplication.shared
 let handler = Handler()
 let config = WKWebViewConfiguration()
 config.userContentController.add(handler, name: "pt")
+if #available(macOS 14.0, *) { config.preferences.inactiveSchedulingPolicy = .none } // arka plandaki pencerede zamanlayıcılar kısılmasın
 let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 900), styleMask: [.borderless], backing: .buffered, defer: false)
 let view = WKWebView(frame: window.contentView!.bounds, configuration: config)
 window.contentView = view
@@ -44,6 +46,12 @@ func run(_ i: Int) {
         } else { exit(0) }
         return
     }
+    // "sleep:<ms>" ifadesi: bir sonraki ifadeden önce bekle (zamanlayıcıya bağlı akışları test etmek için)
+    if exprs[i].hasPrefix("sleep:"), let ms = Double(exprs[i].dropFirst(6)) {
+        print("> \(exprs[i])")
+        DispatchQueue.main.asyncAfter(deadline: .now() + ms / 1000) { run(i + 1) }
+        return
+    }
     view.evaluateJavaScript("JSON.stringify((() => { return \(exprs[i]); })())") { r, e in
         print("> \(exprs[i])\n  \(e.map { "ERROR \($0)" } ?? (r as? String ?? "undefined"))")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { run(i + 1) }
@@ -52,5 +60,5 @@ func run(_ i: Int) {
 handler.onReady = { view.evaluateJavaScript("PT.app.loadScore({data: '\(score)'}); 1") { _, _ in } }
 handler.onLoaded = { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { run(0) } }
 view.loadFileURL(web.appendingPathComponent("index.html"), allowingReadAccessTo: web)
-DispatchQueue.main.asyncAfter(deadline: .now() + 30) { print("timeout"); exit(2) }
+DispatchQueue.main.asyncAfter(deadline: .now() + 60) { print("timeout"); exit(2) }
 app.run()

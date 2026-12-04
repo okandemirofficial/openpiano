@@ -17,6 +17,7 @@ final class WebBridge: NSObject, ObservableObject {
         let config = WKWebViewConfiguration()
         let controller = WKUserContentController()
         config.userContentController = controller
+        config.mediaTypesRequiringUserActionForPlayback = [] // akış metronomu (WebAudio) MIDI ile başlayınca da çalsın
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
         controller.add(WeakHandler(self), name: "pt")

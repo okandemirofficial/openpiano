@@ -35,10 +35,13 @@ struct PianoTutorApp: App {
             CommandMenu("Pratik") {
                 Button("Baştan Başla") { model.bridge.call("restart") }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
+                    .disabled(model.mode == .drill)
                 Button("Sonraki Adım") { model.bridge.call("next") }
                     .keyboardShortcut(.rightArrow, modifiers: .command)
+                    .disabled(model.mode == .drill)
                 Button("Önceki Adım") { model.bridge.call("prev") }
                     .keyboardShortcut(.leftArrow, modifiers: .command)
+                    .disabled(model.mode == .drill)
                 Divider()
                 Picker("El", selection: $model.hand) {
                     ForEach(Hand.allCases) { Text($0.label).tag($0) }

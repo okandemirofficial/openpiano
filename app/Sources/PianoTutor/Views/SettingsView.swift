@@ -24,6 +24,8 @@ struct SettingsView: View {
             Section("MIDI") {
                 Button("Cihazları Yeniden Tara") { model.midi.connectAll() }
             }
+            PracticeSettingsSection()
+            DrillSettingsSection()
         }
         .formStyle(.grouped)
         .frame(width: 520)
