@@ -1,0 +1,120 @@
+/* PianoTutor — Türkçe arayüz metinleri. Anahtarlar en.lproj ile aynı olmalı. */
+
+"language.system" = "Sistem dili";
+"settings.language" = "Dil";
+"settings.language.footer" = "macOS'un kendi menü öğeleri (Çık, Pencere…) uygulama yeniden açılınca değişir.";
+
+"common.ok" = "Tamam";
+"common.cancel" = "Vazgeç";
+"common.close" = "Kapat";
+"common.reset" = "Sıfırla";
+"common.save" = "Kaydet";
+
+"alert.error" = "Hata";
+"alert.openFailed" = "Nota açılamadı: %@";
+"alert.importFailed" = "İçe aktarılamadı: %@";
+"alert.omrBusy" = "Bir OMR işlemi zaten sürüyor.";
+
+"hand.picker" = "El";
+"hand.both" = "İki el";
+"hand.right" = "Sağ";
+"hand.left" = "Sol";
+"hand.help" = "Hangi elin notaları bekleniyor";
+
+"mode.picker" = "Mod";
+"mode.practice" = "Pratik";
+"mode.drill" = "Okuma";
+"mode.help" = "Pratik: seçili nota üzerinde çalış · Okuma: tek notalık nota okuma egzersizi";
+
+"progress.picker" = "İlerleme";
+"progress.wait" = "Bekle";
+"progress.flow" = "Akış";
+"progress.help" = "Bekle: doğru notaları bekler · Akış: tempoya göre akar (Boşluk: başlat/duraklat)";
+
+"range.treble" = "Sol anahtarı";
+"range.bass" = "Fa anahtarı";
+"range.both" = "İkisi (büyük porte)";
+
+"menu.import" = "İçe Aktar…";
+"menu.zoomIn" = "Notayı Büyüt";
+"menu.zoomOut" = "Notayı Küçült";
+"menu.zoomDefault" = "Varsayılan Boyut";
+"menu.practice" = "Pratik";
+"menu.restart" = "Baştan Başla";
+"menu.next" = "Sonraki Adım";
+"menu.prev" = "Önceki Adım";
+"menu.rescanMIDI" = "MIDI Cihazlarını Yeniden Tara";
+
+"toolbar.prev" = "Önceki";
+"toolbar.prev.help" = "Önceki adım (←)";
+"toolbar.restart" = "Baştan";
+"toolbar.restart.help" = "Baştan başla (R)";
+"toolbar.next" = "Sonraki";
+"toolbar.next.help" = "Adımı atla (→)";
+"toolbar.zoomOut" = "Küçült";
+"toolbar.zoomOut.help" = "Notayı küçült (⌘-)";
+"toolbar.zoomDefault.help" = "Varsayılan boyut (⌘0)";
+"toolbar.zoomIn" = "Büyüt";
+"toolbar.zoomIn.help" = "Notayı büyüt (⌘+)";
+"toolbar.size" = "Boyut";
+"toolbar.original" = "Orijinal";
+"toolbar.original.help" = "OMR'a verilen orijinal görseli yanda göster";
+"toolbar.import" = "İçe Aktar";
+"toolbar.import.help" = "Görsel (OMR) ya da MusicXML içe aktar (⌘O)";
+
+"tempo.label" = "Tempo";
+"tempo.slower" = "Yavaş";
+"tempo.slower.help" = "Tempo -5";
+"tempo.faster" = "Hızlı";
+"tempo.faster.help" = "Tempo +5";
+"tempo.toggle.help" = "Akışı başlat / duraklat (Boşluk)";
+
+"midi.none" = "MIDI yok";
+"midi.none.help" = "MIDI cihazı bulunamadı. Klavyeyi bağla; otomatik algılanır.";
+"midi.connected.help" = "Bağlı MIDI kaynakları";
+"midi.clientFailed" = "MIDI istemcisi açılamadı (%d)";
+"midi.portFailed" = "MIDI portu açılamadı (%d)";
+
+"import.panelMessage" = "Nota görseli (OMR ile çevrilir) ya da MusicXML seç";
+"import.running" = "OMR: %@ çevriliyor…";
+"import.failed" = "OMR başarısız";
+"import.note" = "İlk çalıştırmada modeller indirilebilir; sayfa başına ~30 sn sürer.";
+
+"omr.envMissing" = "OMR ortamı bulunamadı: %@\nRepo kökünde `make setup` çalıştır ya da Ayarlar'dan repo yolunu düzelt.";
+"omr.unexpectedOutput" = "OMR beklenmeyen çıktı (kod %d): %@";
+"omr.failedCode" = "OMR başarısız (kod %d)";
+"omr.imageUnreadable" = "Görsel okunamadı: %@";
+
+"sidebar.scores" = "Notalar";
+"sidebar.rename" = "Yeniden Adlandır…";
+"sidebar.reveal" = "Finder'da Göster";
+"sidebar.delete" = "Sil";
+"sidebar.empty.title" = "Henüz nota yok";
+"sidebar.empty.sub" = "Nota görselini ya da MusicXML'i pencereye sürükle.";
+"sidebar.rename.title" = "Yeniden adlandır";
+"sidebar.rename.field" = "Başlık";
+
+"settings.omr.repoPath" = "Repo yolu";
+"settings.omr.status" = "Durum";
+"settings.omr.ready" = "Hazır";
+"settings.omr.notInstalled" = "Kurulu değil — repo kökünde `make setup`";
+"settings.omr.engine" = "Motor";
+"settings.library" = "Kütüphane";
+"settings.library.location" = "Konum";
+"settings.library.open" = "Finder'da Aç";
+"settings.midi.rescan" = "Cihazları Yeniden Tara";
+
+"settings.practice" = "Pratik";
+"settings.practice.tempo" = "Tempo (♩/dk)";
+"settings.practice.metronome" = "Metronom sesi";
+"settings.practice.autoTempo" = "Temiz turda tempoyu artır (%5)";
+"settings.practice.footer" = "Bekle: imleç doğru notalar basılana kadar bekler. Akış: imleç tempoya göre akar; Boşluk ile başlat/duraklat. Döngü: [ başı, ] sonu, L aç/kapa, Shift+tık ölçü aralığı.";
+
+"settings.drill" = "Okuma egzersizi";
+"settings.drill.range" = "Nota aralığı";
+"settings.drill.accidentals" = "Diyez / bemol dahil";
+"settings.drill.timeLimit" = "Zaman sınırı";
+"settings.drill.duration" = "Süre";
+"settings.drill.best" = "En iyi seri";
+"unit.seconds1" = "%.1f sn";
+"unit.percent" = "%%%d";

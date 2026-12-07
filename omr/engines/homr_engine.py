@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .base import Engine, Log, OMRError
+from .base import Engine, Log, OMRError, msg
 
 
 class HomrEngine(Engine):
@@ -17,7 +17,7 @@ class HomrEngine(Engine):
     def convert(self, image: Path, out_dir: Path, log: Log) -> Path:
         homr_bin = Path(sys.executable).with_name("homr")
         if not homr_bin.exists():
-            raise OMRError(f"homr bulunamadı: {homr_bin} (omr/setup.sh çalıştır)")
+            raise OMRError(msg("homr_missing", path=homr_bin))
 
         # homr çıktıyı görselin yanına yazar; kaynağı kirletmemek için geçici klasörde çalış.
         with tempfile.TemporaryDirectory(prefix="omr-") as tmp:
@@ -39,11 +39,11 @@ class HomrEngine(Engine):
                 if line:
                     log(line)
             if proc.wait() != 0:
-                raise OMRError(f"homr hata kodu: {proc.returncode}")
+                raise OMRError(msg("homr_exit", code=proc.returncode))
 
             produced = work.with_suffix(".musicxml")
             if not produced.exists():
-                raise OMRError("homr MusicXML üretmedi")
+                raise OMRError(msg("homr_no_xml"))
             out_dir.mkdir(parents=True, exist_ok=True)
             target = out_dir / "score.musicxml"
             shutil.copy2(produced, target)

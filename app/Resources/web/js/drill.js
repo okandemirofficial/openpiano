@@ -10,7 +10,8 @@
   const SEMI_STEP = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" };
   // Nota aralıkları (MIDI, uçlar dahil): sol anahtarı Do4–Do6, fa anahtarı Mi2–Do4 (en fazla 1-2 ek çizgi)
   const RANGES = { treble: [60, 84], bass: [40, 60] };
-  const RANGE_LABEL = { treble: "Sol anahtarı", bass: "Fa anahtarı", both: "Büyük porte" };
+  const RANGES_ALL = ["treble", "bass", "both"];
+  const t = (key, vars) => PT.i18n.t(key, vars);
   const FEEDBACK_MS = 1200; // yanlış/zaman aşımı sonrası doğru cevabın gösterilme süresi
   const DRAW_ZOOM = 2;      // varsayılan (%150) boyutta OSMD zoom'u
   const DRAW_WIDTH = 150;   // OSMD birimiyle porte genişliği
@@ -35,11 +36,11 @@
   root.className = "hidden";
   root.innerHTML = `
     <div class="drill-stats">
-      <div class="drill-streak"><div id="drill-streak-n">0</div><div class="drill-lbl">seri</div></div>
+      <div class="drill-streak"><div id="drill-streak-n">0</div><div class="drill-lbl" data-i18n="drill.streak"></div></div>
       <div class="drill-side">
-        <div><span class="drill-lbl">En iyi</span> <b id="drill-best">0</b></div>
+        <div><span class="drill-lbl" data-i18n="drill.best"></span> <b id="drill-best">0</b></div>
         <div><span class="ok-n" id="drill-ok">✓ 0</span> &nbsp;<span class="bad-n" id="drill-bad">✗ 0</span> &nbsp;<span id="drill-acc"></span></div>
-        <div><span class="drill-lbl">Ort. süre</span> <b id="drill-rt">–</b></div>
+        <div><span class="drill-lbl" data-i18n="drill.avg"></span> <b id="drill-rt">–</b></div>
       </div>
     </div>
     <div class="drill-stage">
@@ -50,6 +51,7 @@
     <div class="drill-timer"><div id="drill-timer-bar"></div></div>
     <div id="drill-hint" class="drill-hint"></div>`;
   document.body.insertBefore(root, $("statusbar"));
+  PT.i18n.apply(root);
 
   const osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay($("drill-score"), {
     backend: "svg",
@@ -74,7 +76,7 @@
   function makeNote(midi, alter, staff) {
     const base = midi - alter;
     const step = SEMI_STEP[((base % 12) + 12) % 12];
-    return { midi, step, alter, octave: Math.floor(base / 12) - 1, staff, name: PT.notes.spelled(midi, STEP_SEMI[step]) };
+    return { midi, step, alter, octave: Math.floor(base / 12) - 1, staff, fund: STEP_SEMI[step] }; // ad: PT.notes.label
   }
 
   /** Seçili aralıktaki tüm aday notalar (siyah tuşlar diyez ve bemol olarak iki yazımla). */
@@ -258,10 +260,11 @@
     const ans = $("drill-answer");
     if (!note) { ans.textContent = ""; return; }
     const el = keyEl(note.midi);
-    if (el) { el.dataset.drill = note.name; el.classList.add("drill-answer"); }
+    const name = PT.notes.label(note);
+    if (el) { el.dataset.drill = name; el.classList.add("drill-answer"); }
     ans.innerHTML = pressed == null
-      ? `Süre doldu — doğrusu <b>${note.name}</b>`
-      : `✗ ${PT.notes.midiName(pressed)} — doğrusu <b>${note.name}</b>`;
+      ? t("drill.timeout", { name })
+      : t("drill.wrong", { played: PT.notes.midiName(pressed), name });
   }
 
   function flash(cls) {
@@ -331,17 +334,15 @@
     $("drill-ok").textContent = `✓ ${stats.correct}`;
     $("drill-bad").textContent = `✗ ${stats.wrong}`;
     const total = stats.correct + stats.wrong;
-    $("drill-acc").textContent = total ? `%${Math.round((stats.correct / total) * 100)}` : "";
-    $("drill-rt").textContent = stats.rtCount ? `${(stats.rtSum / stats.rtCount / 1000).toFixed(2)} sn` : "–";
+    $("drill-acc").textContent = total ? t("percent", { n: Math.round((stats.correct / total) * 100) }) : "";
+    $("drill-rt").textContent = stats.rtCount ? t("drill.seconds", { n: (stats.rtSum / stats.rtCount / 1000).toFixed(2) }) : "–";
     const overlay = $("drill-overlay");
     const waiting = phase === "idle" || phase === "paused";
     overlay.classList.toggle("hidden", !waiting);
-    overlay.innerHTML = phase === "paused"
-      ? `<b>Duraklatıldı</b><br>Devam etmek için bir tuşa ya da Boşluk'a bas`
-      : `<b>Okuma egzersizi</b><br>Başlamak için bir tuşa ya da Boşluk'a bas`;
-    const limit = opts.timeLimitOn ? `Süre: ${opts.timeLimit} sn` : "Süre sınırı yok";
-    const acc = opts.accidentals ? " · diyez/bemol" : "";
-    $("drill-hint").textContent = `${RANGE_LABEL[opts.range]}${acc} · ${limit} · Boşluk: başlat/duraklat · R: sıfırla`;
+    overlay.innerHTML = t(phase === "paused" ? "drill.paused" : "drill.start");
+    const limit = opts.timeLimitOn ? t("drill.limit", { n: opts.timeLimit }) : t("drill.noLimit");
+    const acc = opts.accidentals ? t("drill.accidentals") : "";
+    $("drill-hint").textContent = `${t("range." + opts.range)}${acc} · ${limit} · ${t("drill.keys")}`;
     root.querySelector(".drill-timer").classList.toggle("off", !opts.timeLimitOn);
   }
 
@@ -366,7 +367,7 @@
       const prev = { ...opts };
       if (typeof o.timeLimitOn === "boolean") opts.timeLimitOn = o.timeLimitOn;
       if (Number.isFinite(Number(o.timeLimit)) && o.timeLimit !== null) opts.timeLimit = Math.max(0.5, Math.min(Number(o.timeLimit), 30));
-      if (RANGE_LABEL[o.range]) opts.range = o.range;
+      if (RANGES_ALL.includes(o.range)) opts.range = o.range;
       if (typeof o.accidentals === "boolean") opts.accidentals = o.accidentals;
       if (o.resetBest) stats.best = stats.streak;
       if (Number.isInteger(o.best) && o.best > stats.best) stats.best = o.best;
@@ -387,10 +388,11 @@
     drillReset: reset,
     /** Test/hata ayıklama için drill durumu */
     drillState() {
-      return { mode, phase, current: current && { midi: current.midi, name: current.name, staff: current.staff },
+      return { mode, phase, current: current && { midi: current.midi, name: PT.notes.label(current), staff: current.staff },
         ...stats, avgMs: stats.rtCount ? Math.round(stats.rtSum / stats.rtCount) : null, opts: { ...opts } };
     },
   });
 
+  PT.i18n.onChange(updateUI); // gösterilen cevap metni (en fazla FEEDBACK_MS) sonraki notada yenilenir
   updateUI();
 })();

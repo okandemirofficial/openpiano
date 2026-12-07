@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>PianoTutor</title>
@@ -9,14 +9,14 @@
   <div id="score-scroll">
     <div id="score" class="unloaded"></div>
     <div id="empty" class="empty">
-      <div class="empty-title">Nota seçilmedi</div>
-      <div class="empty-sub">Soldan bir nota seç ya da pencereye bir görsel / MusicXML sürükle.</div>
+      <div class="empty-title" data-i18n="empty.title"></div>
+      <div class="empty-sub" data-i18n="empty.sub"></div>
     </div>
     <div id="finished" class="overlay hidden">
       <div class="card">
-        <div class="card-title">Bitti 🎉</div>
+        <div class="card-title" data-i18n="finished.title"></div>
         <div id="finished-stats" class="card-sub"></div>
-        <button id="restart-btn">Baştan başla (R)</button>
+        <button id="restart-btn" data-i18n="finished.restart"></button>
       </div>
     </div>
     <div id="countin" class="hidden"></div>
@@ -33,6 +33,7 @@
 
   <script src="vendor/opensheetmusicdisplay.min.js"></script>
   <script src="js/bridge.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/notes.js"></script>
   <script src="js/keyboard.js"></script>
   <script src="js/score-view.js"></script>

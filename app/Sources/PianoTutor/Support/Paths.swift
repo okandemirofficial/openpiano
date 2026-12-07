@@ -43,3 +43,8 @@ enum SettingsKeys {
     static let repoPath = "repoPath"
     static let omrEngine = "omrEngine"
 }
+
+extension SettingsKeys {
+    /// Arayüz dili: "system" | "en" | "tr" (bkz. L10n.swift)
+    static let appLanguage = "appLanguage"
+}

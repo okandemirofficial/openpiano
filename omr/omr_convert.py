@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from engines import ENGINES, OMRError  # noqa: E402
+from engines import ENGINES, OMRError, msg  # noqa: E402
 
 
 def main() -> int:
@@ -31,9 +31,9 @@ def main() -> int:
 
     try:
         if not args.image.exists():
-            raise OMRError(f"Görsel yok: {args.image}")
+            raise OMRError(msg("image_missing", path=args.image))
         engine = ENGINES[args.engine]()
-        log(f"[{engine.name}] {args.image.name} işleniyor…")
+        log(msg("processing", engine=engine.name, name=args.image.name))
         out = engine.convert(args.image.resolve(), args.out_dir.resolve(), log)
         print(json.dumps({"ok": True, "musicxml": str(out), "engine": engine.name}), flush=True)
         return 0

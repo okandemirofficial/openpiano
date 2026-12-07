@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Ayarlar > "Okuma egzersizi": değişiklikler anında web'e (PT.app.setDrillOptions) iletilir.
 struct DrillSettingsSection: View {
+    @ObservedObject private var loc = Localizer.shared // dil değişince yeniden çiz
     @EnvironmentObject private var model: AppModel
     @AppStorage(SettingsKeys.drillTimeLimitOn) private var timeLimitOn = true
     @AppStorage(SettingsKeys.drillTimeLimit) private var timeLimit = 3.0
@@ -10,23 +11,23 @@ struct DrillSettingsSection: View {
     @AppStorage(SettingsKeys.drillBestStreak) private var best = 0
 
     var body: some View {
-        Section("Okuma egzersizi") {
-            Picker("Nota aralığı", selection: $range) {
+        Section(L("settings.drill")) {
+            Picker(L("settings.drill.range"), selection: $range) {
                 ForEach(DrillRange.allCases) { Text($0.label).tag($0.rawValue) }
             }
-            Toggle("Diyez / bemol dahil", isOn: $accidentals)
-            Toggle("Zaman sınırı", isOn: $timeLimitOn)
-            LabeledContent("Süre") {
+            Toggle(L("settings.drill.accidentals"), isOn: $accidentals)
+            Toggle(L("settings.drill.timeLimit"), isOn: $timeLimitOn)
+            LabeledContent(L("settings.drill.duration")) {
                 HStack {
                     Slider(value: $timeLimit, in: 1...10, step: 0.5).frame(width: 200)
-                    Text(String(format: "%.1f sn", timeLimit)).monospacedDigit().frame(width: 52, alignment: .trailing)
+                    Text(L("unit.seconds1", timeLimit)).monospacedDigit().frame(width: 52, alignment: .trailing)
                 }
             }
             .disabled(!timeLimitOn)
-            LabeledContent("En iyi seri") {
+            LabeledContent(L("settings.drill.best")) {
                 HStack {
                     Text("\(best)").monospacedDigit()
-                    Button("Sıfırla") { best = 0 }.disabled(best == 0)
+                    Button(L("common.reset")) { best = 0 }.disabled(best == 0)
                 }
             }
         }

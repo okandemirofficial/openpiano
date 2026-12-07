@@ -24,7 +24,7 @@ PT.Practice = class {
     return true;
   }
 
-  /** targets: [{midi, name, ...}], ignore: diğer elin notaları (yanlış sayılmaz) */
+  /** targets: [{midi, staff, fund, ...}], ignore: diğer elin notaları (yanlış sayılmaz) */
   setTargets(targets, ignore) {
     this.targets = new Map();
     for (const t of targets) if (!this.targets.has(t.midi)) this.targets.set(t.midi, { ...t, hit: false });

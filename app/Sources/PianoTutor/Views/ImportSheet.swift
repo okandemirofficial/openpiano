@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ImportSheet: View {
+    @ObservedObject private var loc = Localizer.shared // dil değişince yeniden çiz
     @EnvironmentObject private var model: AppModel
     @ObservedObject var job: ImportJob
 
@@ -10,10 +11,10 @@ struct ImportSheet: View {
                 switch job.state {
                 case .running:
                     ProgressView().controlSize(.small)
-                    Text("OMR: \(job.fileName) çevriliyor…").font(.headline)
+                    Text(L("import.running", job.fileName)).font(.headline)
                 case .failed:
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
-                    Text("OMR başarısız").font(.headline)
+                    Text(L("import.failed")).font(.headline)
                 }
             }
             if case .failed(let message) = job.state {
@@ -36,13 +37,13 @@ struct ImportSheet: View {
                 .onChange(of: job.log.count) { _, n in proxy.scrollTo(n - 1, anchor: .bottom) }
             }
             HStack {
-                Text("İlk çalıştırmada modeller indirilebilir; sayfa başına ~30 sn sürer.")
+                Text(L("import.note"))
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 if case .running = job.state {
-                    Button("İptal", role: .cancel) { model.cancelImport() }
+                    Button(L("common.cancel"), role: .cancel) { model.cancelImport() }
                 } else {
-                    Button("Kapat") { model.cancelImport() }.keyboardShortcut(.defaultAction)
+                    Button(L("common.close")) { model.cancelImport() }.keyboardShortcut(.defaultAction)
                 }
             }
         }

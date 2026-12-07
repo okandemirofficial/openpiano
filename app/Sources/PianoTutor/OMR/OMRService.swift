@@ -18,11 +18,14 @@ struct PythonOMRConverter: OMRConverter {
 
     func convert(image: URL, outDir: URL, log: @escaping @Sendable (String) -> Void) async throws -> URL {
         guard FileManager.default.isExecutableFile(atPath: python.path) else {
-            throw OMRError(message: "OMR ortamı bulunamadı: \(python.path)\nRepo kökünde `make setup` çalıştır ya da Ayarlar'dan repo yolunu düzelt.")
+            throw OMRError(message: L("omr.envMissing", python.path))
         }
         let process = Process()
         process.executableURL = python
         process.arguments = ["-u", script.path, image.path, "--out-dir", outDir.path, "--engine", engine]
+        var env = ProcessInfo.processInfo.environment
+        env["PT_LANG"] = Localizer.shared.lang // omr_convert.py ilerleme/hata metinlerinin dili
+        process.environment = env
         let out = Pipe(), err = Pipe()
         process.standardOutput = out
         process.standardError = err
@@ -48,12 +51,12 @@ struct PythonOMRConverter: OMRConverter {
         let stdout = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
         guard let line = stdout.split(separator: "\n").last,
               let json = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else {
-            throw OMRError(message: "OMR beklenmeyen çıktı (kod \(status)): \(stdout)")
+            throw OMRError(message: L("omr.unexpectedOutput", Int(status), stdout))
         }
         if json["ok"] as? Bool == true, let path = json["musicxml"] as? String {
             return URL(fileURLWithPath: path)
         }
-        throw OMRError(message: (json["error"] as? String) ?? "OMR başarısız (kod \(status))")
+        throw OMRError(message: (json["error"] as? String) ?? L("omr.failedCode", Int(status)))
     }
 }
 

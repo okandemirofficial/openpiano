@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -6,7 +7,7 @@ enum Hand: String, CaseIterable, Identifiable {
     case both, right, left
     var id: String { rawValue }
     var label: String {
-        switch self { case .both: "İki el"; case .right: "Sağ"; case .left: "Sol" }
+        switch self { case .both: L("hand.both"); case .right: L("hand.right"); case .left: L("hand.left") }
     }
 }
 
@@ -44,7 +45,7 @@ final class AppModel: ObservableObject {
     }
     static let defaultZoom = 1.5
     static let zoomSteps: [Double] = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3]
-    var zoomLabel: String { "%\(Int((zoom * 100).rounded()))" }
+    var zoomLabel: String { L("unit.percent", Int((zoom * 100).rounded())) }
     var canZoomIn: Bool { zoom < Self.zoomSteps.last! }
     var canZoomOut: Bool { zoom > Self.zoomSteps.first! }
     func zoomIn() { if let z = Self.zoomSteps.first(where: { $0 > zoom + 0.001 }) { zoom = z } }
@@ -60,6 +61,7 @@ final class AppModel: ObservableObject {
     @Published var alertMessage: String?
 
     @AppStorage("lastScoreID") private var lastScoreID: String = ""
+    private var languageSub: AnyCancellable?
 
     static let musicXMLTypes: [UTType] = ["musicxml", "mxl", "xml"].compactMap { UTType(filenameExtension: $0) }
     static let imageTypes: [UTType] = [.png, .jpeg, .tiff, .heic, .bmp, .gif]
@@ -67,6 +69,10 @@ final class AppModel: ObservableObject {
     init() {
         midi.onNote = { [weak self] e in
             self?.bridge.call("midi", e.kind == .on ? "on" : "off", Int(e.note), Int(e.velocity))
+        }
+        // Web arayüzünün dili: ilk çağrı (kuyruğun başında), sonra her dil değişikliğinde
+        languageSub = Localizer.shared.$lang.removeDuplicates().sink { [weak self] lang in
+            self?.bridge.call("setLanguage", lang)
         }
         bridge.call("setZoom", zoom) // ilk loadScore'dan önce: ilk çizim doğru boyutta olsun
         setupDrill()
@@ -91,7 +97,7 @@ final class AppModel: ObservableObject {
             pushFlowOptions()
             bridge.focus()
         } catch {
-            alertMessage = "Nota açılamadı: \(error.localizedDescription)"
+            alertMessage = L("alert.openFailed", error.localizedDescription)
         }
     }
 
@@ -101,7 +107,7 @@ final class AppModel: ObservableObject {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = Self.imageTypes + Self.musicXMLTypes
         panel.allowsMultipleSelection = true
-        panel.message = "Nota görseli (OMR ile çevrilir) ya da MusicXML seç"
+        panel.message = L("import.panelMessage")
         if panel.runModal() == .OK { importFiles(panel.urls) }
     }
 
@@ -113,7 +119,7 @@ final class AppModel: ObservableObject {
                     let score = try library.importMusicXML(from: url)
                     selection = score.id
                 } catch {
-                    alertMessage = "İçe aktarılamadı: \(error.localizedDescription)"
+                    alertMessage = L("alert.importFailed", error.localizedDescription)
                 }
             } else if let type = UTType(filenameExtension: ext), type.conforms(to: .image) {
                 runOMR(on: url)
@@ -123,7 +129,7 @@ final class AppModel: ObservableObject {
     }
 
     func runOMR(on image: URL) {
-        guard importJob == nil else { alertMessage = "Bir OMR işlemi zaten sürüyor."; return }
+        guard importJob == nil else { alertMessage = L("alert.omrBusy"); return }
         let job = ImportJob(fileName: image.lastPathComponent)
         importJob = job
         job.task = Task { [weak self] in
@@ -163,7 +169,7 @@ final class AppModel: ObservableObject {
         }
         guard let img = NSImage(contentsOf: image), let tiff = img.tiffRepresentation,
               let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) else {
-            throw OMRError(message: "Görsel okunamadı: \(image.lastPathComponent)")
+            throw OMRError(message: L("omr.imageUnreadable", image.lastPathComponent))
         }
         let dest = dir.appendingPathComponent("source.png")
         try png.write(to: dest)

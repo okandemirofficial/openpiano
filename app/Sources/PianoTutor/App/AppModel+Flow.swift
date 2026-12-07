@@ -5,7 +5,7 @@ enum ProgressMode: String, CaseIterable, Identifiable {
     case wait, flow
     var id: String { rawValue }
     var label: String {
-        switch self { case .wait: "Bekle"; case .flow: "Akış" }
+        switch self { case .wait: L("progress.wait"); case .flow: L("progress.flow") }
     }
 }
 

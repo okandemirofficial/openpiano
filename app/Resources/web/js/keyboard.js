@@ -36,6 +36,13 @@ PT.Keyboard = class {
   }
   *range() { for (let m = this.low; m <= this.high; m++) yield m; }
 
+  /** Dil değişince tuş etiketlerini (Do/C) yeniler. */
+  relabel() {
+    for (const [m, el] of this.keys) {
+      if (!el.classList.contains("expected")) el.dataset.name = PT.notes.midiName(m);
+      if (m % 12 === 0) el.dataset.label = PT.notes.midiName(m);
+    }
+  }
   /** expected: Map<midi, label> */
   setExpected(expected) {
     for (const [m, el] of this.keys) {

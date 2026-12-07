@@ -6,14 +6,14 @@
   const practice = new PT.Practice();
   const keyboard = new PT.Keyboard($("keyboard"), { onPress: (m, on) => (on ? noteOn(m, 80) : noteOff(m)) });
 
-  const HAND_LABEL = { both: "İki el", right: "Sağ el", left: "Sol el" };
+  const t = (key, vars) => PT.i18n.t(key, vars);
+  const label = (n) => PT.notes.label(n); // nota adı, etkin dilde
   let hand = "both";
   let finished = false;
   let feedbackTimer = null;
 
   // --- Akış modu / döngü durumu (zamanlama: flow.js) ---
   const flow = new PT.Flow();
-  const MODE_LABEL = { wait: "Bekle", flow: "Akış" };
   const BPM_MIN = 20, BPM_MAX = 200;
   const EARLY_MS = 130;       // bir sonraki adımın notasına bu kadar erken basmak isabet sayılır
   let mode = "wait";          // "wait" | "flow"
@@ -40,7 +40,7 @@
       if (r && view.index > r.to) {
         if (++wraps > 1) { // döngüde bu ele ait nota yok: döngüyü kapat
           loopOn = false; applyLoop();
-          feedback("Döngüde bu ele ait nota yok", "bad");
+          feedback(t("loop.noNotes"), "bad");
           return loadStep();
         }
         lap();
@@ -62,13 +62,15 @@
     finished = true;
     stopFlow();
     practice.setTargets([], new Set());
-    const acc = accuracy();
-    $("finished-stats").textContent = mode === "flow"
-      ? `✓ ${practice.correct} isabet · ○ ${practice.missed} kaçırılan · ✗ ${practice.wrong} yanlış · %${acc} isabet`
-      : `✓ ${practice.correct} doğru · ✗ ${practice.wrong} yanlış · %${acc} isabet`;
+    renderFinished();
     $("finished").classList.remove("hidden");
     updateUI();
     PT.bridge.post("finished", { correct: practice.correct, wrong: practice.wrong, missed: practice.missed, mode });
+  }
+
+  function renderFinished() {
+    const { correct, wrong, missed } = practice;
+    $("finished-stats").textContent = t(mode === "flow" ? "finished.flow" : "finished.wait", { correct, wrong, missed, acc: accuracy() });
   }
 
   function restart() {
@@ -139,8 +141,8 @@
       case "wrong": {
         keyboard.down(midi, "bad");
         view.showGhost(midi, inHand);
-        const expected = practice.pending.map((t) => t.name).join(" ");
-        feedback(`✗ ${PT.notes.midiName(midi)} — beklenen: ${expected}`, "bad");
+        const expected = practice.pending.map(label).join(" ");
+        feedback(t("feedback.wrongExpected", { played: PT.notes.midiName(midi), expected }), "bad");
         const pending = practice.pending;
         view.color(pending, "pt-wrong");
         setTimeout(() => { if (view.index === stepAtPress) view.color(pending.filter((t) => !practice.targets.get(t.midi)?.hit), null); }, 350);
@@ -153,8 +155,8 @@
   function noteOff(midi) { keyboard.up(midi); } // yanlış nota halkası adım değişene kadar kalır
 
   function nameOf(midi) {
-    const t = practice.targets.get(midi);
-    return t ? t.name : PT.notes.midiName(midi);
+    const n = practice.targets.get(midi);
+    return n ? label(n) : PT.notes.midiName(midi);
   }
 
   // --- UI ------------------------------------------------------------------
@@ -172,23 +174,25 @@
     $("empty").classList.toggle("hidden", loaded);
     $("score").classList.toggle("unloaded", !loaded);
     const pending = loaded && !finished ? practice.pending : [];
-    keyboard.setExpected(new Map(pending.map((t) => [t.midi, t.name])));
-    $("st-pos").textContent = loaded ? `Ölçü ${Math.min(view.currentMeasure || view.measureCount, view.measureCount)}/${view.measureCount} · ${HAND_LABEL[hand]}` : "";
+    keyboard.setExpected(new Map(pending.map((n) => [n.midi, label(n)])));
+    $("st-pos").textContent = loaded
+      ? t("status.measure", { n: Math.min(view.currentMeasure || view.measureCount, view.measureCount), total: view.measureCount, hand: t("hand." + hand) })
+      : "";
     const flowHint = mode === "flow" && loaded && !finished
-      ? (flow.state === "idle" ? "Başlamak için Boşluk ya da bir tuş" : flow.state === "paused" ? "Duraklatıldı — devam için Boşluk" : "")
+      ? (flow.state === "idle" ? t("flow.idle") : flow.state === "paused" ? t("flow.paused") : "")
       : "";
     $("st-expected").innerHTML = flowHint && flow.state !== "playing" && flow.state !== "countin"
       ? `<span class="st-hint">${flowHint}</span>`
       : pending.length
-        ? "Beklenen: " + pending.slice().sort((a, b) => b.midi - a.midi).map((t) => `<b>${t.name}</b>`).join(" ")
-        : (finished ? "Bitti" : "");
+        ? t("status.expected") + " " + pending.slice().sort((a, b) => b.midi - a.midi).map((n) => `<b>${label(n)}</b>`).join(" ")
+        : (finished ? t("status.done") : "");
     const acc = accuracy();
     const missed = mode === "flow" || practice.missed ? ` &nbsp;<span class="miss-n">○ ${practice.missed}</span>` : "";
-    $("st-score").innerHTML = loaded ? `<span class="ok-n">✓ ${practice.correct}</span>${missed} &nbsp;<span class="bad-n">✗ ${practice.wrong}</span> &nbsp;%${acc}` : "";
+    $("st-score").innerHTML = loaded ? `<span class="ok-n">✓ ${practice.correct}</span>${missed} &nbsp;<span class="bad-n">✗ ${practice.wrong}</span> &nbsp;${t("percent", { n: acc })}` : "";
     const modeEl = $("st-mode");
     if (modeEl) {
-      const parts = [mode === "flow" ? `Akış ♩=${flow.bpm}` : "Bekle"];
-      if (loop && loopOn) parts.push(`⟲ ${loop.a + 1}–${loop.b + 1}` + (lapCount ? ` · tur ${lapCount}` : ""));
+      const parts = [t("mode." + mode, { bpm: flow.bpm })];
+      if (loop && loopOn) parts.push(`⟲ ${loop.a + 1}–${loop.b + 1}` + (lapCount ? " · " + t("status.lap", { n: lapCount }) : ""));
       modeEl.textContent = loaded ? parts.join(" · ") : "";
       modeEl.classList.toggle("flow-on", mode === "flow" && flow.active);
     }
@@ -364,7 +368,7 @@
   }
 
   function setProgressMode(m) {
-    m = MODE_LABEL[m] ? m : "wait";
+    m = m === "flow" ? "flow" : "wait";
     if (m === mode) return;
     stopFlow();
     mode = m;
@@ -397,7 +401,7 @@
     if (!view.loaded) return;
     if (!loop) { const m = curMeasureIdx(); loop = { a: m, b: m }; loopOn = true; } else loopOn = !loopOn;
     applyLoop();
-    feedback(loopOn ? `Döngü: ölçü ${loop.a + 1}–${loop.b + 1}` : "Döngü kapalı", "ok", 1500);
+    feedback(loopOn ? t("loop.on", { a: loop.a + 1, b: loop.b + 1 }) : t("loop.off"), "ok", 1500);
   }
 
   /** Döngü turu tamamlandı: tur istatistiği, temiz turda (ayar açıksa) tempo artışı. */
@@ -408,14 +412,12 @@
     const d = { correct: s.correct - b.correct, wrong: s.wrong - b.wrong, missed: s.missed - b.missed };
     lapBase = s;
     const clean = d.correct > 0 && d.wrong === 0 && d.missed === 0;
-    let msg = mode === "flow"
-      ? `Tur ${lapCount}: ✓ ${d.correct} · ○ ${d.missed} · ✗ ${d.wrong}`
-      : `Tur ${lapCount}: ✓ ${d.correct} · ✗ ${d.wrong}`;
+    let msg = t(mode === "flow" ? "lap.flow" : "lap.wait", { n: lapCount, ...d });
     if (mode === "flow" && clean && autoTempo && flow.bpm < BPM_MAX) {
       const bpm = setTempo(Math.max(flow.bpm + 1, Math.round(flow.bpm * 1.05)));
-      msg += ` — temiz! ♩=${bpm}`;
+      msg += t("lap.cleanTempo", { bpm });
       PT.bridge.post("tempo", { bpm });
-    } else if (clean) msg += " — temiz!";
+    } else if (clean) msg += t("lap.clean");
     feedback(msg, clean || mode === "wait" ? "ok" : "bad", 2500);
     PT.bridge.post("lap", { lap: lapCount, ...d, clean, bpm: flow.bpm, mode });
   }
@@ -482,7 +484,16 @@
     return new TextDecoder("utf-8").decode(bytes);
   }
 
+  // Dil değişince: tuş etiketleri, durum çubuğu ve bitiş kartı yeniden yazılır
+  PT.i18n.onChange(() => {
+    keyboard.relabel();
+    if (finished) renderFinished();
+    updateUI();
+  });
+
   PT.app = {
+    /** Arayüz dili: "en" | "tr" (Swift, sistem diline ya da Ayarlar'daki seçime göre çağırır) */
+    setLanguage(lang) { PT.i18n.setLang(lang); },
     async loadScore({ data }) {
       try {
         finished = false;
@@ -501,7 +512,7 @@
         loadStep();
         PT.bridge.post("loaded", { title: view.title, measures: view.measureCount, steps: view.total });
       } catch (err) {
-        PT.bridge.post("error", { message: "Nota yüklenemedi: " + (err && err.message || err) });
+        PT.bridge.post("error", { message: t("error.load", { msg: (err && err.message) || err }) });
       }
     },
     clear() {
@@ -515,7 +526,7 @@
     },
     midi(type, note, velocity) { type === "on" ? noteOn(note, velocity) : noteOff(note); },
     setHand(h) {
-      hand = HAND_LABEL[h] ? h : "both";
+      hand = ["both", "right", "left"].includes(h) ? h : "both";
       if (view.loaded && !finished) loadStep();
       updateUI();
     },
@@ -555,7 +566,7 @@
     state() {
       if (flow.active) tickFlow();
       return { loaded: view.loaded, index: view.index, total: view.total, measure: view.currentMeasure, finished,
-        pending: practice.pending.map((t) => t.name), correct: practice.correct, wrong: practice.wrong, hand, zoom: view.zoom,
+        pending: practice.pending.map(label), correct: practice.correct, wrong: practice.wrong, hand, zoom: view.zoom,
         progress: mode, bpm: flow.bpm, flow: flow.state, missed: practice.missed, metronome, autoTempo,
         loop: loop && loopOn ? { start: loop.a + 1, end: loop.b + 1 } : null, lap: lapCount };
     },

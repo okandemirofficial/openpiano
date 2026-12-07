@@ -29,7 +29,7 @@ final class MIDIInput: ObservableObject {
             guard notification.pointee.messageID == .msgSetupChanged else { return }
             DispatchQueue.main.async { self?.connectAll() }
         }
-        guard status == noErr else { errorMessage = "MIDI istemcisi açılamadı (\(status))"; return }
+        guard status == noErr else { errorMessage = L("midi.clientFailed", Int(status)); return }
 
         status = MIDIInputPortCreateWithProtocol(client, "PianoTutor Input" as CFString, ._1_0, &port) { [weak self] list, _ in
             let events = MIDIInput.parse(list)
@@ -42,7 +42,7 @@ final class MIDIInput: ObservableObject {
                 }
             }
         }
-        guard status == noErr else { errorMessage = "MIDI portu açılamadı (\(status))"; return }
+        guard status == noErr else { errorMessage = L("midi.portFailed", Int(status)); return }
         connectAll()
     }
 

@@ -1,0 +1,120 @@
+/* PianoTutor — English UI strings. Keys must match tr.lproj. */
+
+"language.system" = "System language";
+"settings.language" = "Language";
+"settings.language.footer" = "Menu items provided by macOS (Quit, Window…) change after the app is reopened.";
+
+"common.ok" = "OK";
+"common.cancel" = "Cancel";
+"common.close" = "Close";
+"common.reset" = "Reset";
+"common.save" = "Save";
+
+"alert.error" = "Error";
+"alert.openFailed" = "Could not open the score: %@";
+"alert.importFailed" = "Could not import: %@";
+"alert.omrBusy" = "An OMR conversion is already running.";
+
+"hand.picker" = "Hand";
+"hand.both" = "Both";
+"hand.right" = "Right";
+"hand.left" = "Left";
+"hand.help" = "Which hand's notes are expected";
+
+"mode.picker" = "Mode";
+"mode.practice" = "Practice";
+"mode.drill" = "Reading";
+"mode.help" = "Practice: work on the selected score · Reading: single-note sight-reading exercise";
+
+"progress.picker" = "Progress";
+"progress.wait" = "Wait";
+"progress.flow" = "Flow";
+"progress.help" = "Wait: waits for the correct notes · Flow: moves at the tempo (Space: start/pause)";
+
+"range.treble" = "Treble clef";
+"range.bass" = "Bass clef";
+"range.both" = "Both (grand staff)";
+
+"menu.import" = "Import…";
+"menu.zoomIn" = "Larger Score";
+"menu.zoomOut" = "Smaller Score";
+"menu.zoomDefault" = "Default Size";
+"menu.practice" = "Practice";
+"menu.restart" = "Start Over";
+"menu.next" = "Next Step";
+"menu.prev" = "Previous Step";
+"menu.rescanMIDI" = "Rescan MIDI Devices";
+
+"toolbar.prev" = "Previous";
+"toolbar.prev.help" = "Previous step (←)";
+"toolbar.restart" = "Start over";
+"toolbar.restart.help" = "Start over (R)";
+"toolbar.next" = "Next";
+"toolbar.next.help" = "Skip step (→)";
+"toolbar.zoomOut" = "Smaller";
+"toolbar.zoomOut.help" = "Smaller score (⌘-)";
+"toolbar.zoomDefault.help" = "Default size (⌘0)";
+"toolbar.zoomIn" = "Larger";
+"toolbar.zoomIn.help" = "Larger score (⌘+)";
+"toolbar.size" = "Size";
+"toolbar.original" = "Original";
+"toolbar.original.help" = "Show the original image given to OMR alongside";
+"toolbar.import" = "Import";
+"toolbar.import.help" = "Import an image (OMR) or MusicXML (⌘O)";
+
+"tempo.label" = "Tempo";
+"tempo.slower" = "Slower";
+"tempo.slower.help" = "Tempo −5";
+"tempo.faster" = "Faster";
+"tempo.faster.help" = "Tempo +5";
+"tempo.toggle.help" = "Start / pause flow (Space)";
+
+"midi.none" = "No MIDI";
+"midi.none.help" = "No MIDI device found. Connect your keyboard; it is detected automatically.";
+"midi.connected.help" = "Connected MIDI sources";
+"midi.clientFailed" = "Could not open the MIDI client (%d)";
+"midi.portFailed" = "Could not open the MIDI port (%d)";
+
+"import.panelMessage" = "Choose a sheet music image (converted with OMR) or a MusicXML file";
+"import.running" = "OMR: converting %@…";
+"import.failed" = "OMR failed";
+"import.note" = "Models may be downloaded on the first run; a page takes up to ~30 s.";
+
+"omr.envMissing" = "OMR environment not found: %@\nRun `make setup` in the repository root or fix the repository path in Settings.";
+"omr.unexpectedOutput" = "Unexpected OMR output (code %d): %@";
+"omr.failedCode" = "OMR failed (code %d)";
+"omr.imageUnreadable" = "Could not read the image: %@";
+
+"sidebar.scores" = "Scores";
+"sidebar.rename" = "Rename…";
+"sidebar.reveal" = "Show in Finder";
+"sidebar.delete" = "Delete";
+"sidebar.empty.title" = "No scores yet";
+"sidebar.empty.sub" = "Drag a sheet music image or a MusicXML file onto the window.";
+"sidebar.rename.title" = "Rename";
+"sidebar.rename.field" = "Title";
+
+"settings.omr.repoPath" = "Repository path";
+"settings.omr.status" = "Status";
+"settings.omr.ready" = "Ready";
+"settings.omr.notInstalled" = "Not installed — run `make setup` in the repository root";
+"settings.omr.engine" = "Engine";
+"settings.library" = "Library";
+"settings.library.location" = "Location";
+"settings.library.open" = "Open in Finder";
+"settings.midi.rescan" = "Rescan Devices";
+
+"settings.practice" = "Practice";
+"settings.practice.tempo" = "Tempo (♩/min)";
+"settings.practice.metronome" = "Metronome sound";
+"settings.practice.autoTempo" = "Raise tempo after a clean pass (5%)";
+"settings.practice.footer" = "Wait: the cursor waits until the correct notes are played. Flow: the cursor moves at the tempo; Space starts/pauses. Loop: [ start, ] end, L on/off, Shift+click a measure range.";
+
+"settings.drill" = "Reading exercise";
+"settings.drill.range" = "Note range";
+"settings.drill.accidentals" = "Include sharps / flats";
+"settings.drill.timeLimit" = "Time limit";
+"settings.drill.duration" = "Time";
+"settings.drill.best" = "Best streak";
+"unit.seconds1" = "%.1f s";
+"unit.percent" = "%d%%";

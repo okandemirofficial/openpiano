@@ -21,7 +21,7 @@ PT.ScoreView = class {
     this.stepRects = [];     // her adımın cursor kutusu (scrollEl koordinatlarında)
     this.stepTimes = [];     // her adımın başlangıç zamanı (whole-note; OSMD enrolled timestamp)
     this.stepMeasures = [];  // her adımın ölçü indeksi (0 tabanlı)
-    this.stepNotes = [];     // her adımın hedefleri {midi, staff, name} (cursor'u oynatmadan erişim için)
+    this.stepNotes = [];     // her adımın hedefleri {midi, staff, fund} (cursor'u oynatmadan erişim için)
     this.endTime = 0;        // parçanın bitiş zamanı (whole-note)
     this.decorations = new Map(); // adım -> { staves:Set, notes: Map<midi, cls>, els:[] }
     this.loopRange = null;   // vurgulanan ölçü aralığı {a, b} (0 tabanlı, dahil)
@@ -97,7 +97,7 @@ PT.ScoreView = class {
       this.stepStaves.push(new Set(raw.map((t) => t.staff)));
       this.stepTimes.push(this._now());
       this.stepMeasures.push(this.cursor.Iterator.CurrentMeasureIndex);
-      this.stepNotes.push(raw.map(({ midi, staff, name }) => ({ midi, staff, name })));
+      this.stepNotes.push(raw.map(({ midi, staff, fund }) => ({ midi, staff, fund })));
       const deco = this.decorations.get(i);
       if (deco) this._applyDeco(deco, raw);
       this.cursor.next();
@@ -211,7 +211,7 @@ PT.ScoreView = class {
       if (tie && tie.StartNote && tie.StartNote !== n) continue; // bağın devamı: basılı tutuluyor
       const midi = n.halfTone + 12;
       const staff = n.ParentStaff ? n.ParentStaff.idInMusicSheet : 0;
-      out.push({ midi, staff, g, name: PT.notes.spelled(midi, n.Pitch.FundamentalNote) });
+      out.push({ midi, staff, g, fund: n.Pitch.FundamentalNote }); // ad: PT.notes.label(t) (dile göre)
     }
     return out;
   }

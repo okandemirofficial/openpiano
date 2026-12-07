@@ -12,6 +12,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/PianoTutor"
 cp -R "$ROOT/app/Resources/web" "$APP/Contents/Resources/web"
+cp -R "$ROOT/app/Resources/Localization/"*.lproj "$APP/Contents/Resources/" # arayüz çevirileri (en, tr)
 [ -f "$ROOT/app/Resources/AppIcon.icns" ] || swift "$ROOT/scripts/make-icon.swift" "$ROOT/app/Resources/AppIcon.icns"
 cp "$ROOT/app/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -22,6 +23,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>PianoTutor</string>
   <key>CFBundleDisplayName</key><string>PianoTutor</string>
   <key>CFBundleIdentifier</key><string>local.pianotutor</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>tr</string></array>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleExecutable</key><string>PianoTutor</string>
   <key>CFBundlePackageType</key><string>APPL</string>

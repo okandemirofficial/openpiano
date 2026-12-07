@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-PianoTutor: nota görselini lokal OMR ile MusicXML'e çeviren, sonra MIDI klavyeyle adım adım pratik yaptıran macOS (14+) uygulaması. Kod yorumları, UI metinleri ve log mesajları Türkçe; bu düzeni koru.
+PianoTutor: nota görselini lokal OMR ile MusicXML'e çeviren, sonra MIDI klavyeyle adım adım pratik yaptıran macOS (14+) uygulaması. Kod yorumları ve log mesajları Türkçe; bu düzeni koru. Arayüz İngilizce + Türkçe (bkz. "Yerelleştirme"); README ve GitHub metinleri İngilizce.
 
 ## Komutlar
 
@@ -48,6 +48,13 @@ Uygulama logu: `~/Library/Logs/PianoTutor.log` (JS -> Swift mesajları dahil). W
 - Swift -> JS: `WebBridge.call("fn", args...)` → `PT.app.fn(...)`; argümanlar JSON'a kodlanır. Sayfa `ready` göndermeden yapılan çağrılar kuyruğa alınır. API: `loadScore({data: base64})`, `midi("on"|"off", note, vel)`, `setHand`, `setZoom`, `restart`, `next`, `prev`, `state()`; akış: `setPracticeOptions({mode, bpm, metronome, autoTempo})`, `setLoop`, `toggleFlow`; okuma: `setMode("practice"|"drill")`, `setDrillOptions(...)`, `drillState()`.
 - JS -> Swift: `webkit.messageHandlers.pt.postMessage({type, ...})` (`js/bridge.js` üzerinden `PT.bridge.post`); tipler `ready`, `loaded`, `finished`, `error`, `tempo` (otomatik tempo artışı), `lap`, `loop`, `drillBest`.
 - `PT.app`'e yeni fonksiyon eklerken `scripts/webtest.swift` ile doğrudan çağırıp test edilebilir.
+
+### Yerelleştirme (en / tr)
+
+- Dil: Ayarlar'daki `appLanguage` (`system` | `en` | `tr`); `system` iken macOS dili Türkçe ise Türkçe, değilse İngilizce (`Support/L10n.swift`, `Localizer`). Elle seçilen dil uygulamanın `AppleLanguages`'ına da yazılır; macOS'un kendi menü öğeleri sonraki açılışta değişir.
+- Swift metinleri: `L("anahtar", args...)`; çeviriler `app/Resources/Localization/{en,tr}.lproj/Localizable.strings` (iki dosyada aynı anahtarlar). Metin gösteren görünümler `@ObservedObject private var loc = Localizer.shared` ile dili izler. Toolbar segmentli seçicilerde `.id(loc.lang)` `ForEach`'e verilir (Picker'a verilirse pencere genişliği kısıtlanıyor).
+- Web metinleri: `js/i18n.js` (`PT.i18n.t`, `data-i18n`); Swift `PT.app.setLanguage(lang)` çağırır. Nota adları dile göre (C4 / Do4): hedefler `fund` taşır, ad `PT.notes.label(t)` ile o anki dilde üretilir.
+- OMR alt süreci `PT_LANG` ortam değişkeniyle dili alır (`engines/base.msg`).
 
 ### Yol çözümleme (önemli)
 

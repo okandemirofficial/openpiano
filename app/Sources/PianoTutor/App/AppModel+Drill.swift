@@ -5,7 +5,7 @@ enum AppMode: String, CaseIterable, Identifiable {
     case practice, drill
     var id: String { rawValue }
     var label: String {
-        switch self { case .practice: "Pratik"; case .drill: "Okuma" }
+        switch self { case .practice: L("mode.practice"); case .drill: L("mode.drill") }
     }
 }
 
@@ -14,7 +14,7 @@ enum DrillRange: String, CaseIterable, Identifiable {
     case treble, bass, both
     var id: String { rawValue }
     var label: String {
-        switch self { case .treble: "Sol anahtarı"; case .bass: "Fa anahtarı"; case .both: "İkisi (büyük porte)" }
+        switch self { case .treble: L("range.treble"); case .bass: L("range.bass"); case .both: L("range.both") }
     }
 }
 
