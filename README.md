@@ -4,7 +4,7 @@ A macOS app for learning piano pieces with a MIDI keyboard. Take a photo or scan
 
 > The app is still an early, personal project. Its user interface is in **Turkish** and note names use solfège (Do, Re, Mi…). The tables below translate the labels you will see.
 
-![Practice mode: correct notes turn green, a wrong note is marked in red](docs/screenshots/practice.png)
+![Practice mode with a MIDI keyboard connected: correct notes are green, the wrong note is circled in red and the status bar shows what was played instead](docs/screenshots/practice.png)
 
 ## Features
 
@@ -20,9 +20,7 @@ A macOS app for learning piano pieces with a MIDI keyboard. Take a photo or scan
 
 | Flow mode with an A–B loop over measures 1–4 | Reading exercise |
 | --- | --- |
-| ![Flow mode at 80 BPM with a loop over measures 1–4](docs/screenshots/flow.png) | ![Reading exercise: one note on the grand staff, streak counter](docs/screenshots/drill.png) |
-
-> The screenshots show the app's score view (the web layer that fills the main window), rendered from the bundled example [`examples/ode-to-joy.musicxml`](examples/ode-to-joy.musicxml). The native toolbar and sidebar are not shown.
+| ![Flow mode at 80 BPM with a loop over measures 1–4](docs/screenshots/flow.png) | ![Reading exercise: one note on the grand staff with a 5-second timer](docs/screenshots/drill.png) |
 
 ## Requirements
 
@@ -68,9 +66,9 @@ The app bundle is called **PianoTutor.app**. You can drag it to `/Applications`,
 
 Clean, straight, high-contrast images give the best results. OMR is not perfect: use the **"Orijinal"** toolbar button to show the source image next to the recognised score and compare.
 
-<img src="docs/screenshots/omr-input.png" alt="Example OMR input: a two-staff score image" width="600">
+![A score imported from an image: the recognised score on the left, the original image on the right ("Orijinal")](docs/screenshots/omr.png)
 
-*An image like this one (rendered from the example file) comes back from OMR as an 8-measure, two-staff score.*
+*The score above was imported from an image of [`examples/ode-to-joy.musicxml`](examples/ode-to-joy.musicxml) and recognised correctly: 8 measures, both staves.*
 
 ### 2. Practise
 
